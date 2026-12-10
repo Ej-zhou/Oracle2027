@@ -83,3 +83,5 @@ logs/
 # *.json
 
 .history/*
+# Local, untracked
+CLAUDE.md
