@@ -4,7 +4,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-Short paper (ACL style) for the Second Workshop on Open Reasoning Across Cultures and Languages (ORACLE 2027, co-located with EACL 2027): *"Reliance or Artifact? Answer-Format Effects in Cross-Lingual Chain-of-Thought Faithfulness Metrics"*. The repository is a LaTeX paper, not code.
+Short paper (ACL style) for the Second Workshop on Open Reasoning Across Cultures and Languages (ORACLE 2027, co-located with EACL 2027), on cross-lingual chain-of-thought reliance. The title and framing are NOT fixed: the students (Tom and Christine) choose the main claim; the current title is a placeholder. The repository is a LaTeX paper, not code.
+
+This is a supervised student paper. The skeleton carries `\hint{...}` prompts (gray italics) written by the supervisor: they say where to discuss something, never what to conclude. When editing on request, do not replace hints with finished arguments unless the students have written or asked for that specific content; default to tightening their prose, not generating the paper's claims.
 
 - Main file: `acl_latex.tex` (single document; sections are inlined, not `\input`-ed).
 - Bibliography: `custom.bib`, compiled via `\bibliography{custom}` and `acl_natbib.bst`.
@@ -58,6 +60,7 @@ Say *reliance*, not *faithfulness*, for what the intervention metrics measure, a
 
 ## Custom macros (defined in `acl_latex.tex`)
 
+- `\hint{...}` — supervisor prompt in gray italics: a nudge about what a passage could discuss. Remove each one as its section gets written; never expand one into content.
 - `\ej{...}` — inline author note in blue italics. Treat as a TODO marker; do not leave new ones in committed prose unless asked.
 - `\graylipsum{N}` — gray lipsum filler for incomplete sections. Same: drafting aid, not for final text.
 

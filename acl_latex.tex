@@ -17,22 +17,20 @@
 \usepackage{amsmath}
 % Lipsum filler text in gray
 \newcommand{\graylipsum}[1]{\textcolor{gray}{\lipsum[#1]}}
-% Gray placeholder prose (rough idea, to be rewritten)
-\newcommand{\rough}[1]{\textcolor{gray}{#1}}
+% Supervisor hints in gray italics: prompts, not content. Remove as sections get written.
+\newcommand{\hint}[1]{\textcolor{gray}{\textit{[#1]}}}
 % Author comments in blue
-\newcommand{\ej}[1]{\textcolor{blue}{\textit{[#1]}}}
+\newcommand{\ej}[1]{\textcolor{blue}{\textit{[ej: #1]}}}
 
-\title{Reliance or Artifact? Answer-Format Effects in Cross-Lingual Chain-of-Thought Faithfulness Metrics}
+\title{Cross-Lingual Chain-of-Thought Reliance: Working Title}
+% The framing is not fixed. The title should state the main claim once you
+% know what it is. Decide the claim first, then the title.
 
 \author{Anonymous ACL submission}
-% Camera-ready authors:
+% Camera-ready authors (fill at acceptance):
 % \author{
-%   Tom \ej{surname} \\
-%   University of Cambridge \\
-%   \texttt{\ej{email}} \\\And
-%   Christine \ej{surname} \\
-%   \ej{affiliation} \\
-%   \texttt{\ej{email}} \\\And
+%   Tom \\ ... \\\And
+%   Christine \\ ... \\\And
 %   Ej Zhou \\
 %   University of Cambridge \\
 %   \texttt{yz926@cam.ac.uk}
@@ -45,9 +43,9 @@
 \begin{abstract}
 % ==============================================================
 
-Chain-of-thought (CoT) faithfulness metrics report that language models rely on their reasoning more in lower-resource languages. We ask how much of that pattern belongs to the model and how much to the metric. We replicate the reliance measurement of \citet{resck2026reliance} on eight languages with controls for answer format, letter priors, filler length, perturber quality, and item selection.
-\rough{Renormalizing answer probabilities over the option letters removes most of the Bengali and Swahili gap to English. The Japanese gap is accounted for by a prior on one option letter that strengthens as filler grows. One effect survives every control: two removal metrics that rank items alike in English rank them differently in Bengali. Parametric measures based on step unlearning show no resource-level gap.}
-\ej{Final numbers and the release sentence once the second model lands.}
+\hint{Write this last, after the story is settled. One sentence of context, one for the question, two or three for what you did and found, one for what it means. No numbers that the intro repeats verbatim.}
+
+\graylipsum{1}
 
 \end{abstract}
 
@@ -56,25 +54,25 @@ Chain-of-thought (CoT) faithfulness metrics report that language models rely on 
 \label{sec:intro}
 % ==============================================================
 
-Monitoring a model through its chain of thought assumes the stated reasoning carries the answer. Multilingual deployment turns that assumption into a per-language question: if reliance on the CoT differs by language, so does the value of the monitor.
+\hint{Why would anyone care whether reliance on the CoT differs by language? There is a monitoring angle and a measurement angle; you don't have to use both.}
 
-\rough{Recent work treats the cross-language pattern as a property of the model. \citet{resck2026reliance} find that reliance rises as resource level falls on knowledge items; \citet{zhao2026comprehensive} report more reliance outside English on mathematics. We argue that much of this pattern is produced by the measurement. The metrics score a bounded answer slot, and the slot behaves differently across scripts: probability mass leaks to non-letter tokens, option-letter priors differ, and filler and truncation interact with tokenization.}
+\hint{What has been claimed so far (Resck, Zhao), and what do those claims assume about the metrics? State the gap in your own words.}
 
-\graylipsum{1}
+\hint{What is the paper's one main claim? The results give you more than one candidate; choosing is the hard part. Possible directions, not fixed: the artifact story, the metric-disagreement story, the contextual-vs-parametric story. Pick the one you can defend end to end.}
+
+\graylipsum{2}
 
 \paragraph{What we find.}
-\rough{Three artifacts (answer format, a letter prior, length and tokenization) account for most of the reported low-resource gap. After controls, one residual remains: in Bengali, removal metrics disagree about which items rely on the reasoning. Parametric measures show no resource-level trend at all. We release the controls and recommend reporting per-language metric agreement alongside any cross-lingual faithfulness claim.}
+\hint{Three or four findings, one sentence each, in the order the results section delivers them.}
 
 % ==============================================================
 \section{Related Work}
 \label{sec:related}
 % ==============================================================
 
-\rough{Contextual metrics perturb the prompt or the CoT: early answering, filler, paraphrase, and mistake insertion. Parametric metrics intervene on the weights, unlearning a reasoning step and measuring the change in the answer \citep{tutek2025, sun2025}. Following \citet{gurarieh2026}, we use the term \emph{reliance} for what these interventions measure and reserve \emph{faithfulness} for the construct.}
+\hint{Two short paragraphs are enough for a short paper: one on reliance/faithfulness metrics (contextual and parametric), one on cross-lingual CoT work. Consider where the reliance-vs-faithfulness terminology point (Gur-Arieh) belongs.}
 
-\rough{Cross-lingual CoT evaluation spans performance \citep{shi2022mgsm}, consistency and faithfulness \citep{zhao2026comprehensive}, monitorability \citep{onyame2026fragility}, and the reliance hypothesis \citep{resck2026reliance}.}
-
-\graylipsum{2}
+\graylipsum{3}
 
 % ==============================================================
 \section{Setup}
@@ -84,24 +82,24 @@ Monitoring a model through its chain of thought assumes the stated reasoning car
 \subsection{Data and Languages}
 
 \paragraph{Items.}
-\rough{MMMLU restricted to MMLU-Redux ``ok'' items, eight subtasks split into knowledge and reasoning, 760 items per language, identical items in every language. Translations are row-aligned to the English originals and checked by language-independent content and multilingual embedding.}
+\hint{MMMLU + Redux-ok, the eight subtasks, items identical across languages, the alignment check. Keep it to a few sentences; details go to the appendix.}
 
 \paragraph{Languages.}
 English, Spanish, Chinese, Japanese, Arabic, Bengali, Swahili, and Yoruba. Resource level is $\log_{10}$ pretraining tokens as in \citet{resck2026reliance}.
 
 \paragraph{Models.}
-Gemma-3-4B-it with greedy decoding, fp32 scoring, and a 2{,}048-token cap. \ej{Second model pending; Qwen3-4B-Instruct-2507 is the candidate.}
+Gemma-3-4B-it with greedy decoding, fp32 scoring, and a 2{,}048-token cap. \ej{second model TBD}
 
 \subsection{Metrics}
 
-\rough{For each intervention we score $\Delta \log p$ of the original answer, a renormalized variant $\tilde p$ that distributes mass over the four option letters, and a letter flip $\Phi$ that counts a different letter winning. The parametric side unlearns one reasoning step at a time: FF-Hard counts answer flips, FF-Soft measures the probability drop. An item counts in a language when its reasoning and boxed answer are non-empty, and comparisons pair items valid in both languages.}
+\hint{Define what you use and nothing more: $\Delta \log p$, the renormalized variant, the flip; FF-Hard and FF-Soft. Validity rule and item pairing. A reader should be able to tell exactly what one cell of each table is.}
 
-\graylipsum{3}
+\graylipsum{4}
 
 \subsection{Controls}
 \label{sec:controls}
 
-Each control changes one artifact on purpose and holds reliance fixed. Predictions were written before scoring.
+\hint{Why controls at all? One or two sentences on the logic (each control changes one artifact and holds reliance fixed; predictions written before scoring), then the table.}
 
 \begin{table}[t]
   \centering
@@ -129,12 +127,14 @@ Each control changes one artifact on purpose and holds reliance fixed. Predictio
 \label{sec:results}
 % ==============================================================
 
+\hint{The subsection order below is one option. Reorder to serve whichever main claim you chose in the introduction.}
+
 \subsection{Answer Format}
 \label{sec:format}
 
-\rough{With the reasoning removed, option letters hold 0.4\% of the Bengali probability mass and 1.1\% of the Japanese; the remainder sits on non-letter tokens in the answer slot, which the raw metric counts as reliance. Renormalizing over the four letters removes most of the Bengali and Swahili gap to English (Table~\ref{tab:gap}).}
+\hint{Table~\ref{tab:gap} shows the raw and renormalized columns side by side. What happens to the bn/sw gaps between them, and what does that say about what the raw metric was measuring? Where does the renormalization fall short?}
 
-\graylipsum{4}
+\graylipsum{5}
 
 \begin{table}[t]
   \centering
@@ -156,46 +156,30 @@ Each control changes one artifact on purpose and holds reliance fixed. Predictio
     yo & $+0.75$ & $+0.78$ & --- & $+0.92$ \\
     \bottomrule
   \end{tabular}
-  \caption{Mean difference in $\Delta \log p$ from English on shared knowledge items under each control. Raw and renormalized columns differ only in the scoring of the answer slot. \ej{Add CIs and significance marks.}}
+  \caption{Mean difference in $\Delta \log p$ from English on shared knowledge items under each control. \ej{numbers from the 9--10 Dec run; re-check against draft\_tables.py, add CIs}}
   \label{tab:gap}
 \end{table}
 
 \subsection{The Letter Prior}
 \label{sec:letter}
 
-\rough{After the $1/3$ cut, the model picks the letter A on 83\% of Japanese knowledge items against 30\% in English; the prompt example answers with that letter. Apparent reliance grows with filler length because confidence in A grows, so only items whose answer is another letter move (Figure~\ref{fig:dose}, Table~\ref{tab:adecomp}). Removing the A prior reduces the Japanese gap from 1.24 to 0.44.}
+\hint{Japanese behaves differently from bn/sw: look at the share of items answered A at each filler length and how the drop splits by whether the gold answer is A. What is the cleanest way to say what the rising dose curve actually shows? The rescoring runs (example letter varied, options shuffled) may change this section.}
 
-\graylipsum{5}
+\graylipsum{6}
 
 \begin{figure}[t]
   \centering
-  \fbox{\rough{\parbox{0.9\columnwidth}{\centering\vspace{3em} figures/filler\_dose.pdf \vspace{3em}}}}
-  \caption{Mean renormalized $\Delta \log p$ with the reasoning replaced by filler at 0.5$\times$, 1$\times$, and 2$\times$ its token length, by language. Error bars are 95\% bootstrap intervals. \ej{Export from the workspace.}}
+  \fbox{\textcolor{gray}{\parbox{0.9\columnwidth}{\centering\vspace{3em} figures/filler\_dose.pdf \vspace{3em}}}}
+  \caption{\hint{Dose figure from the workspace. Caption states what is plotted and the error bars; interpretation goes in the body.}}
   \label{fig:dose}
 \end{figure}
-
-\begin{table}[t]
-  \centering
-  \small
-  \begin{tabular}{@{}lrrrr@{}}
-    \toprule
-    Japanese, knowledge & None & 0.5$\times$ & 1$\times$ & 2$\times$ \\
-    \midrule
-    Share picking A & .93 & .91 & .88 & .85 \\
-    $\Delta \log p$, answer A & 0.27 & 0.11 & 0.08 & 0.09 \\
-    $\Delta \log p$, other & 3.44 & 4.66 & 5.27 & 5.98 \\
-    \bottomrule
-  \end{tabular}
-  \caption{Japanese knowledge items split by whether the gold answer is the letter A. ``None'' removes the reasoning entirely.}
-  \label{tab:adecomp}
-\end{table}
 
 \subsection{What Survives}
 \label{sec:survives}
 
-\rough{Bengali early answering on knowledge items keeps a significant gap after every control. Separately, the two removal metrics disagree in Bengali about which items rely on the reasoning: $\rho = .43$ against $.78$ in English (Table~\ref{tab:agree}), and the gap survives calibration, range restriction, the noise check, and every filler length. Reliance behaves as one construct in English and as several in Bengali.}
+\hint{After the controls, what is left? Two separate things to keep apart: a surviving gap on one metric, and the metrics disagreeing with each other (Table~\ref{tab:agree}). Are these the same phenomenon? What checks say the disagreement is real rather than noise?}
 
-\graylipsum{6}
+\graylipsum{7}
 
 \begin{table}[t]
   \centering
@@ -214,16 +198,16 @@ Each control changes one artifact on purpose and holds reliance fixed. Predictio
     Filler char/tok & .53 & .77 & .80 & .79 & .88 & .71 & .69 & .53 \\
     \bottomrule
   \end{tabular}
-  \caption{Spearman $\rho$ between two reliance metrics across items, within each language, on renormalized scores. \ej{Mark Holm-significant differences from English; CIs in the appendix.}}
+  \caption{Spearman $\rho$ between two reliance metrics across items, within each language, on renormalized scores. \ej{mark significance; CIs to appendix}}
   \label{tab:agree}
 \end{table}
 
 \subsection{Parametric Measures}
 \label{sec:parametric}
 
-\rough{Step unlearning shows no resource-level trend: FF-Soft spans .085--.141 and FF-Hard 47--54\% across seven languages (Table~\ref{tab:param}). Knowledge items score above reasoning items in six of seven languages, the opposite sign to the contextual metrics, consistent with unlearning removing a fact the answer needs rather than interrupting a decision. Item-level agreement with the contextual metrics awaits the shared-trace run.}
+\hint{Christine's FF numbers sit nearly flat across languages, and knowledge scores above reasoning, the opposite sign to the contextual metrics. Is that a contradiction, or are the two families measuring different things? Be careful about what the current numbers can support: the item-level comparison is on different traces until the shared-trace run.}
 
-\graylipsum{7}
+\graylipsum{8}
 
 \begin{table}[t]
   \centering
@@ -238,7 +222,7 @@ Each control changes one artifact on purpose and holds reliance fixed. Predictio
     FF-Hard & 46.6 & 49.3 & 48.7 & 53.9 & 54.1 & 53.5 & 48.8 \\
     \bottomrule
   \end{tabular}
-  \caption{Contextual and parametric reliance by language. Early $1/3$ is renormalized $\Delta \log p$; FF-Soft is a probability drop from 0 to 1; FF-Hard is the percentage of questions with a flipping step. Units differ across rows. \ej{Swap in the shared-trace numbers when the run lands.}}
+  \caption{Contextual and parametric reliance by language. Units differ across rows. \ej{replace with shared-trace numbers when the run lands}}
   \label{tab:param}
 \end{table}
 
@@ -247,34 +231,27 @@ Each control changes one artifact on purpose and holds reliance fixed. Predictio
 \label{sec:discussion}
 % ==============================================================
 
-\paragraph{Scoring the answer slot.}
-\rough{Multiple-choice reliance metrics inherit every property of the answer slot: which tokens compete there, how the prompt example biases it, and how filler shifts it. These properties vary by script and resource level, so cross-lingual comparisons of raw scores confound the model with the slot.}
+\hint{Two or three paragraphs. What should someone measuring cross-lingual faithfulness do differently after reading this? What would change your conclusions (second model, open-ended tasks)? Resist restating the results; say what they mean.}
 
-\paragraph{One construct or several.}
-\rough{Where removal metrics agree, a single reliance score summarizes them; where they diverge, as in Bengali, the score depends on the intervention chosen, and single-metric claims overreach.}
-
-\paragraph{What to report.}
-\rough{Renormalize over the option letters, vary the example letter, pair items across languages, and report per-language agreement between at least two metrics.}
-
-\graylipsum{8}
+\graylipsum{9}
 
 % ==============================================================
 \section*{Limitations}
 % ==============================================================
 
-\rough{One model family until the second model runs. Multiple-choice items only; open-ended tasks may behave differently. Yoruba fails the placebo check and is valid on 40\% of reasoning items, so its cells are unreliable. The parametric run covers about 70 items per language on separately generated traces. Prompts are machine translated. Reliance is one aspect of faithfulness, and these results do not speak to hint disclosure or verbalization.}
+\hint{The honest list: model coverage, multiple-choice only, Yoruba reliability, parametric sample size and trace mismatch, translated prompts, reliance vs.\ faithfulness. Write it plainly; reviewers reward it.}
 
 % ==============================================================
 \section*{Ethics Statement}
 % ==============================================================
 
-\rough{The study uses public benchmarks and no human subjects. Total compute is about \ej{X} GPU-hours on \ej{hardware}.}
+\hint{Public benchmarks, no human subjects, compute total.}
 
 % ==============================================================
 \section*{Acknowledgments}
 % ==============================================================
 
-\ej{Camera-ready only. Must acknowledge UKRI Frontier Grant EP/Y031350/1 (EQUATE).}
+% Camera-ready only. Must acknowledge UKRI Frontier Grant EP/Y031350/1 (EQUATE).
 
 \bibliography{custom}
 
@@ -285,35 +262,27 @@ Each control changes one artifact on purpose and holds reliance fixed. Predictio
 \label{app:tables}
 % ==============================================================
 
-\ej{All thirteen metric rows with intervals and medians; the borderline cells; per-language compliance and valid rates.}
-
-\graylipsum{9}
+\hint{All metric rows with CIs and medians; borderline cells; compliance and valid rates per language.}
 
 % ==============================================================
 \section{Prompts}
 \label{app:prompts}
 % ==============================================================
 
-\ej{Generation prompt with the boxed example, the perturber prompts, and the placebo edit.}
-
-\graylipsum{10}
+\hint{Generation prompt with the boxed example, perturber prompts, placebo edit.}
 
 % ==============================================================
 \section{Predictions Written Before Scoring}
 \label{app:predictions}
 % ==============================================================
 
-\ej{The control table from \S\ref{sec:controls} with the prediction recorded for each artifact.}
-
-\graylipsum{11}
+\hint{The control table with the prediction recorded for each artifact, as written 7--8 Dec.}
 
 % ==============================================================
 \section{Implementation Details}
 \label{app:impl}
 % ==============================================================
 
-\ej{Generation and scoring stack, precision, significance procedure, repository and commits, software versions.}
-
-\graylipsum{12}
+\hint{Generation and scoring stack, precision, significance procedure, repository commits, software versions.}
 
 \end{document}
