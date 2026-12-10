@@ -1,0 +1,85 @@
+# ===== LaTeX build artifacts =====
+*.aux
+*.bbl
+*.blg
+*.brf
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.toc
+*.lof
+*.lot
+*.synctex.gz
+*.synctex(busy)
+*.nav
+*.snm
+*.vrb
+*.dvi
+*.ps
+*.idx
+*.ilg
+*.ind
+*.acn
+*.acr
+*.alg
+*.glg
+*.glo
+*.gls
+*.ist
+*.run.xml
+*.bcf
+*-blx.bib
+*.figlist
+*.makefile
+*.fls
+
+# Keep the compiled PDF? Comment the next line if you want to track it.
+*.pdf
+
+# Editor / OS
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+.vscode/
+.idea/
+
+# Python (for conversion / training scripts)
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+env/
+.env
+.ipynb_checkpoints/
+
+# Jupyter
+*.ipynb_checkpoints
+
+# Data / model artifacts (typically too large for git)
+data/
+corpora/
+checkpoints/
+runs/
+wandb/
+outputs/
+logs/
+*.bin
+*.pt
+*.ckpt
+*.safetensors
+*.arrow
+*.parquet
+
+# Tokenizer artifacts (uncomment if you don't want to track them)
+# tokenizers/
+# *.json
+
+.history/*

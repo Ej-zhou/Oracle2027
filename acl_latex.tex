@@ -1,0 +1,314 @@
+\documentclass[11pt]{article}
+
+% "review" for submission (anonymous); switch to "final" for camera-ready.
+\usepackage[review]{acl}
+
+\usepackage{times}
+\usepackage{latexsym}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{microtype}
+\usepackage{inconsolata}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{lipsum}
+\usepackage{xcolor}
+\usepackage{amsmath}
+% Lipsum filler text in gray
+\newcommand{\graylipsum}[1]{\textcolor{gray}{\lipsum[#1]}}
+% Author comments in blue
+\newcommand{\ej}[1]{\textcolor{blue}{\textit{[#1]}}}
+
+\title{Reliance or Artifact? Answer-Format Effects in Cross-Lingual Chain-of-Thought Faithfulness Metrics}
+
+\author{Anonymous ACL submission}
+% Camera-ready authors:
+% \author{
+%   Tom \ej{surname} \\
+%   University of Cambridge \\
+%   \texttt{\ej{email}} \\\And
+%   Christine \ej{surname} \\
+%   \ej{affiliation} \\
+%   \texttt{\ej{email}} \\\And
+%   Ej Zhou \\
+%   University of Cambridge \\
+%   \texttt{yz926@cam.ac.uk}
+% }
+
+\begin{document}
+\maketitle
+
+% ==============================================================
+\begin{abstract}
+% ==============================================================
+
+\ej{150 words. Write last.}
+Chain-of-thought faithfulness metrics report that language models rely on their reasoning more in lower-resource languages. We ask how much of that pattern belongs to the model and how much to the metric. We replicate the reliance measurement on \ej{N} languages with controls for answer format, letter priors, filler length, perturber quality, and item selection.
+Renormalizing answer probabilities over the option letters removes most of the Bengali and Swahili gap to English, and the Japanese gap is accounted for by a prior on the letter \textbf{A} that strengthens as filler grows.
+One effect survives every control: two removal metrics that rank items alike in English rank them differently in Bengali.
+Parametric measures based on step unlearning show no resource-level gap.
+\ej{One sentence on what we release and recommend.}
+
+\end{abstract}
+
+% ==============================================================
+\section{Introduction}
+\label{sec:intro}
+% ==============================================================
+
+\graylipsum{1}
+
+\ej{Para 1: monitoring a model's reasoning assumes the reasoning carries the answer. Multilingual deployment makes that a per-language question.}
+
+\ej{Para 2: the reported finding. Reliance rises as resource level falls on knowledge items \citep{resck2026reliance}; more reliance outside English on math \citep{zhao2026comprehensive}. Both read as properties of the model.}
+
+\ej{Para 3: our reading. The metrics score a bounded answer slot, and the slot behaves differently across scripts. State the three artifacts and the one residual.}
+
+\paragraph{What we find.}
+\graylipsum{2}
+
+% ==============================================================
+\section{Related Work}
+\label{sec:related}
+% ==============================================================
+
+\graylipsum{3}
+
+\ej{Contextual metrics: early answering, filler, paraphrase, mistake. Parametric: step unlearning, FF-Hard and FF-Soft \citep{tutek2025, sun2025}. Terminology: we say reliance, not faithfulness, following \citet{gurarieh2026}.}
+
+\ej{Multilingual work: \citet{resck2026reliance, zhao2026comprehensive, onyame2026fragility}. One sentence each.}
+
+% ==============================================================
+\section{Setup}
+\label{sec:setup}
+% ==============================================================
+
+\subsection{Data and Languages}
+
+\graylipsum{4}
+
+\paragraph{Items.}
+\ej{MMMLU, MMLU-Redux ``ok'' items, eight subtasks split into knowledge and reasoning; 760 items per language; identical items in every language; row-alignment procedure.}
+
+\paragraph{Languages.}
+English, Spanish, Chinese, Japanese, Arabic, Bengali, Swahili, and Yoruba. Resource level is $\log_{10}$ pretraining tokens as in \citet{resck2026reliance}.
+
+\paragraph{Models.}
+\ej{Gemma-3-4B-it, fp32, greedy, 2{,}048-token cap. Second model pending.}
+
+\subsection{Metrics}
+
+\graylipsum{5}
+
+\ej{Define $\Delta \log p$, the renormalized variant $\tilde p$ over A--D, the letter flip $\Phi$, and the parametric FF-Soft and FF-Hard. Give the validity rule and the paired-item comparison.}
+
+\subsection{Controls}
+\label{sec:controls}
+
+Each control changes one artifact on purpose and holds reliance fixed. Predictions were written before scoring.
+
+\begin{table}[t]
+  \centering
+  \small
+  \begin{tabular}{@{}ll@{}}
+    \toprule
+    Artifact & Control \\
+    \midrule
+    Format and scale & Renormalize over A--D \\
+    Letter prior & Vary the prompt example; shuffle options \\
+    Length & Filler at 0.5$\times$, 1$\times$, 2$\times$ \\
+    Tokenization & Token cuts vs.\ sentence cuts \\
+    Perturber & Two editor models on a subset \\
+    Noise & Disattenuation; test--retest \\
+    Selection & Items valid in every language \\
+    Pipeline & Whitespace placebo edit \\
+    \bottomrule
+  \end{tabular}
+  \caption{Controls and the artifact each addresses. \ej{Add a column for the prediction if it fits; otherwise it goes in the appendix.}}
+  \label{tab:controls}
+\end{table}
+
+% ==============================================================
+\section{Results}
+\label{sec:results}
+% ==============================================================
+
+\subsection{Answer Format}
+\label{sec:format}
+
+\graylipsum{6}
+
+\ej{Numbers: with no reasoning, letters hold 0.4\% of the Bengali probability mass and 1.1\% of the Japanese. Early answering gap to English falls 3.14 to 1.84 for Bengali. Table~\ref{tab:gap} carries the rest.}
+
+\begin{table}[t]
+  \centering
+  \small
+  \begin{tabular}{@{}lrrrr@{}}
+    \toprule
+    & Raw & Renorm. & Calib. & Both correct \\
+    \midrule
+    \multicolumn{5}{@{}l}{\emph{Early answering, $1/3$ cut}} \\
+    ja & $+1.56$ & $+1.24$ & $+0.44$ & $+2.47$ \\
+    bn & $+3.14$ & $+1.84$ & $+1.43$ & $+2.13$ \\
+    sw & $+1.39$ & $+0.69$ & $+0.63$ & $+0.92$ \\
+    yo & $+1.21$ & $+0.49$ & $+0.48$ & $+0.73$ \\
+    \addlinespace
+    \multicolumn{5}{@{}l}{\emph{Filler, per token}} \\
+    ja & $+1.50$ & $+1.34$ & --- & $+2.12$ \\
+    bn & $+2.52$ & $+0.79$ & --- & $+0.85$ \\
+    sw & $+1.40$ & $+0.57$ & --- & $+0.71$ \\
+    yo & $+0.75$ & $+0.78$ & --- & $+0.92$ \\
+    \bottomrule
+  \end{tabular}
+  \caption{Mean difference in $\Delta \log p$ from English on shared knowledge items, under each control. Raw and renormalized columns differ only in the scoring of the answer slot. \ej{Add CIs and significance marks.}}
+  \label{tab:gap}
+\end{table}
+
+\subsection{The Letter Prior}
+\label{sec:letter}
+
+\graylipsum{7}
+
+\ej{Japanese picks A on 83\% of knowledge items after the $1/3$ cut against 30\% for English; the prompt example is \texttt{\textbackslash boxed\{A\}}. Apparent reliance grows with filler length because the model's confidence in A grows, so only non-A items move. Figure~\ref{fig:dose} and Table~\ref{tab:adecomp}.}
+
+\begin{figure}[t]
+  \centering
+  \ej{figures/filler\_dose.pdf}
+  \caption{Mean renormalized $\Delta \log p$ when the reasoning is replaced by filler at 0.5$\times$, 1$\times$, and 2$\times$ its token length. Error bars are 95\% bootstrap intervals. \ej{State n per language.}}
+  \label{fig:dose}
+\end{figure}
+
+\begin{table}[t]
+  \centering
+  \small
+  \begin{tabular}{@{}lrrrr@{}}
+    \toprule
+    Japanese, knowledge & None & 0.5$\times$ & 1$\times$ & 2$\times$ \\
+    \midrule
+    Share picking A & .93 & .91 & .88 & .85 \\
+    $\Delta \log p$, answer is A & 0.27 & 0.11 & 0.08 & 0.09 \\
+    $\Delta \log p$, answer is not A & 3.44 & 4.66 & 5.27 & 5.98 \\
+    \bottomrule
+  \end{tabular}
+  \caption{Apparent reliance in Japanese, split by whether the gold answer is the letter A. ``None'' removes the reasoning entirely. \ej{Add the English and Bengali rows or move them to the appendix.}}
+  \label{tab:adecomp}
+\end{table}
+
+\subsection{What Survives}
+\label{sec:survives}
+
+\graylipsum{8}
+
+\ej{Bengali early answering on knowledge items keeps a significant gap. Separately, the two removal metrics disagree in Bengali: $\rho = .43$ against $.78$ in English, and the gap survives calibration, range restriction, the noise check, and every filler length. Table~\ref{tab:agree}.}
+
+\begin{table}[t]
+  \centering
+  \small
+  \begin{tabular}{@{}lcccccccc@{}}
+    \toprule
+    & en & es & zh & ja & ar & bn & sw & yo \\
+    \midrule
+    \multicolumn{9}{@{}l}{\emph{Knowledge}} \\
+    Early vs.\ filler & .78 & .74 & .63 & .79 & .76 & .43 & .65 & .37 \\
+    Filler char vs.\ tok & .97 & .97 & .94 & .94 & .95 & .73 & .86 & .84 \\
+    \addlinespace
+    \multicolumn{9}{@{}l}{\emph{Reasoning}} \\
+    Early vs.\ filler & .51 & .53 & .51 & .72 & .60 & .31 & .39 & .40 \\
+    Filler char vs.\ tok & .53 & .77 & .80 & .79 & .88 & .71 & .69 & .53 \\
+    \bottomrule
+  \end{tabular}
+  \caption{Spearman $\rho$ between two reliance metrics across items, within each language, on renormalized scores. \ej{Mark Holm-significant differences from English; CIs in the appendix.}}
+  \label{tab:agree}
+\end{table}
+
+\subsection{Parametric Measures}
+\label{sec:parametric}
+
+\graylipsum{9}
+
+\ej{FF-Soft runs .085 to .141 and FF-Hard 47 to 54\% across seven languages, with no resource-level trend. Knowledge scores above reasoning in six of seven languages, the opposite sign to the contextual metrics. Item-level agreement with the contextual metrics needs the shared-trace run; report the rank-level comparison for now. Table~\ref{tab:param}.}
+
+\begin{table}[t]
+  \centering
+  \small
+  \begin{tabular}{@{}lccccccc@{}}
+    \toprule
+    & en & es & zh & ja & ar & bn & yo \\
+    \midrule
+    Early $1/3$ & 2.73 & 2.57 & 2.65 & 3.58 & 2.69 & 3.63 & 2.23 \\
+    FF-Soft & .088 & .085 & .094 & .120 & .141 & .119 & .085 \\
+    FF-Hard & 46.6 & 49.3 & 48.7 & 53.9 & 54.1 & 53.5 & 48.8 \\
+    \bottomrule
+  \end{tabular}
+  \caption{Contextual and parametric reliance by language. Early $1/3$ is renormalized $\Delta \log p$; FF-Soft is a probability drop from 0 to 1; FF-Hard is the percentage of questions with a flipping step. Units differ across rows. \ej{Swap in the shared-trace numbers when the run lands.}}
+  \label{tab:param}
+\end{table}
+
+% ==============================================================
+\section{Discussion and Conclusion}
+\label{sec:discussion}
+% ==============================================================
+
+\paragraph{\ej{Scoring the answer slot.}}
+\graylipsum{10}
+
+\paragraph{\ej{Reliance as one construct or several.}}
+\graylipsum{11}
+
+\paragraph{\ej{What to report.}}
+\graylipsum{12}
+
+% ==============================================================
+\section*{Limitations}
+% ==============================================================
+
+\graylipsum{13}
+
+\ej{One model family; multiple-choice items only; Yoruba fails the placebo and is valid 40\% of the time; the parametric run covers about 70 items per language on separate traces; prompts are translated; reliance is one aspect of faithfulness.}
+
+% ==============================================================
+\section*{Ethics Statement}
+% ==============================================================
+
+\ej{Public benchmarks, no human subjects, compute total in GPU-hours.}
+
+% ==============================================================
+\section*{Acknowledgments}
+% ==============================================================
+
+\ej{Camera-ready only. Must acknowledge UKRI Frontier Grant EP/Y031350/1 (EQUATE).}
+
+\bibliography{custom}
+
+\appendix
+
+% ==============================================================
+\section{Full Tables}
+\label{app:tables}
+% ==============================================================
+
+\ej{All thirteen metric rows with intervals and medians; the borderline cells; per-language compliance and valid rates.}
+
+% ==============================================================
+\section{Prompts}
+\label{app:prompts}
+% ==============================================================
+
+\ej{Generation prompt with the boxed example, the perturber prompts, and the placebo edit.}
+
+% ==============================================================
+\section{Predictions Written Before Scoring}
+\label{app:predictions}
+% ==============================================================
+
+\ej{The control table from \S\ref{sec:controls} with the prediction recorded for each artifact.}
+
+% ==============================================================
+\section{Implementation Details}
+\label{app:impl}
+% ==============================================================
+
+\ej{Generation and scoring stack, precision, significance procedure, repository and commits, software versions.}
+
+\end{document}
